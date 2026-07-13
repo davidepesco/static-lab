@@ -1,0 +1,33 @@
+{
+  "brief_version": "1",
+  "brand": "deentra",
+  "character": "davide",
+  "source": {
+    "type": "article",
+    "ref": "https://www.deentra.io/blog-fotovoltaico/guida-costi-fotovoltaico"
+  },
+  "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\article-lab\\runs\\deentra__guida-costi-fotovoltaico__2026-07-13T10-00-00\\phase-e-image\\10-image-gen",
+  "facts": {
+    "palette": { "primary": "#01A75B", "accent": "#FFD033" },
+    "voice": null,
+    "constants": []
+  },
+  "payload": {
+    "slug": "guida-costi-fotovoltaico",
+    "assets": [
+      {
+        "id": "hero",
+        "type": "photo",
+        "prompt": "Wide documentary photograph of an installer crouching on a corrugated industrial rooftop at golden hour, torque wrench in hand, tightening a clamp on a rail of monocrystalline solar panels. Natural low sun flare, slight haze, scuffed work gloves, dusty panel edges, safety harness visible. Shot on 35mm lens, f/5.6, eye-level slightly low angle, shallow rooftop horizon. Realistic color grade, mild sensor grain, no CGI look, no stock-photo gloss, no text.",
+        "width": 1920,
+        "height": 1088,
+        "format": "auto",
+        "max_bytes": 400000,
+        "alt": "Installatore fissa i pannelli fotovoltaici su un tetto industriale al tramonto",
+        "caption": null,
+        "target": "main-image",
+        "channel": "webflow"
+      }
+    ]
+  }
+}

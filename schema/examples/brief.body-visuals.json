@@ -1,0 +1,46 @@
+{
+  "brief_version": "1",
+  "brand": "solareindustriale",
+  "character": "federico",
+  "source": {
+    "type": "article",
+    "ref": "https://www.solareindustriale.it/blog-fotovoltaico/conto-termico-30"
+  },
+  "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\article-lab\\runs\\solareindustriale__conto-termico-30__2026-07-13T10-00-00\\phase-f-visuals\\13-visuals-gen",
+  "facts": {
+    "palette": { "primary": "#006B1F", "cta": "#8F00FF", "accent": "#FFD033" },
+    "voice": null,
+    "constants": []
+  },
+  "payload": {
+    "slug": "conto-termico-30",
+    "assets": [
+      {
+        "id": "visual-post-body-2",
+        "type": "chart",
+        "prompt": "Clean editorial infographic, flat vector style on white background: horizontal timeline of the Conto Termico 3.0 application process in 4 steps, each step a rounded rectangle in deep green #006B1F with white label area, connected by thin arrows, step numbers in yellow #FFD033 circles. Generous whitespace, Italian labels: 'Domanda', 'Istruttoria', 'Accettazione', 'Erogazione'. Minimal, no gradients, no 3D, no photo elements.",
+        "width": 1920,
+        "height": 1088,
+        "format": "auto",
+        "max_bytes": 400000,
+        "alt": "Timeline in 4 fasi della domanda Conto Termico 3.0",
+        "caption": "Le 4 fasi della pratica Conto Termico 3.0",
+        "target": "visual-post-body-2",
+        "channel": "webflow"
+      },
+      {
+        "id": "visual-post-body-4",
+        "type": "illustration",
+        "prompt": "Flat editorial illustration on white: a commercial building roof with a heat pump unit and solar thermal collectors side by side, isometric view, brand palette deep green #006B1F surfaces with yellow #FFD033 accents, thin dark outlines, soft single shadow. Clean, modern, no text, no gradients heavier than 2 stops, no photorealism.",
+        "width": 1920,
+        "height": 1088,
+        "format": "auto",
+        "max_bytes": 400000,
+        "alt": "Illustrazione di pompa di calore e collettori solari su tetto commerciale",
+        "caption": null,
+        "target": "visual-post-body-4",
+        "channel": "webflow"
+      }
+    ]
+  }
+}

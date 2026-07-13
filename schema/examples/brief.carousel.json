@@ -1,0 +1,46 @@
+{
+  "brief_version": "1",
+  "brand": "deentra",
+  "character": "davide",
+  "source": {
+    "type": "topic",
+    "ref": "..\\topic-lab\\topics\\2026-07-13\\comunita-energetiche.topic.json"
+  },
+  "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\static-lab\\out\\comunita-energetiche-carousel",
+  "facts": {
+    "palette": { "primary": "#01A75B", "accent": "#FFD033" },
+    "voice": null,
+    "constants": []
+  },
+  "payload": {
+    "slug": "comunita-energetiche-carousel",
+    "assets": [
+      {
+        "id": "slide-1",
+        "type": "carousel-slide",
+        "prompt": "Instagram carousel cover slide, flat bold design: large Italian headline 'Comunità energetiche: conviene davvero?' in heavy white sans-serif on a deep green #01A75B background, yellow #FFD033 underline accent, small arrow bottom-right hinting swipe. Square composition, generous margins, no photos, no clutter.",
+        "width": 1088,
+        "height": 1088,
+        "format": "auto",
+        "max_bytes": 400000,
+        "alt": "Copertina carosello: comunità energetiche conviene davvero?",
+        "target": null,
+        "channel": "meta",
+        "group": "carousel-1"
+      },
+      {
+        "id": "slide-2",
+        "type": "carousel-slide",
+        "prompt": "Instagram carousel content slide, flat bold design matching a deep green #01A75B and yellow #FFD033 brand system: white background, headline 'Fino al 20% di risparmio in bolletta' in dark heavy sans-serif, a simple flat bar chart with three green bars rising left to right, yellow highlight on the tallest bar. Square, minimal, Italian labels only, no photos.",
+        "width": 1088,
+        "height": 1088,
+        "format": "auto",
+        "max_bytes": 400000,
+        "alt": "Slide con grafico del risparmio in bolletta fino al 20%",
+        "target": null,
+        "channel": "meta",
+        "group": "carousel-1"
+      }
+    ]
+  }
+}

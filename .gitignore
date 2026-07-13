@@ -1,0 +1,6 @@
+out/
+.env
+.env_*
+__pycache__/
+*.pyc
+.venv/
