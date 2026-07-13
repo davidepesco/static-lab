@@ -1,24 +1,37 @@
 # static-lab
 
-**All static creativities, as a function.** 2nd-level capability repo of the Deentra / Solare Industriale content system: photos, illustrations, charts, carousel slides (pptx reserved) for Webflow, LinkedIn, Meta, TikTok, YouTube.
+**All static creativities ("creas"), as a function.** 2nd-level capability repo of the Deentra / Solare Industriale content system: images, infographics, carousels for Webflow, LinkedIn, Meta, TikTok, YouTube.
 
 ```
-brief.json ──▶ python scripts/render_brief.py ──▶ assets in out_dir
-                                                  <slug>.static.json   (sidecar)
+brief.json ──▶ python scripts/render_brief.py ──▶ creas in out_dir
+                                                  <slug>.static.json    (sidecar)
                                                   STATIC_SIDECAR=<path> (stdout, last line)
 ```
 
-- **Input**: one `brief.json` — standard envelope (`brief_version, brand, character, source, out_dir, facts`) + payload `{slug, assets[]}` where each asset = `id · type · prompt · width×height (÷16) · format · max_bytes · alt/caption · target · channel · group`. Schema in [`schema/brief.schema.json`](schema/brief.schema.json), examples in [`schema/examples/`](schema/examples/).
-- **Engine**: OpenAI `gpt-image-2`, native flexible size (no crop/upscale), WebP→JPEG compression ladder under a hard byte cap (default 400 KB). One generation call per asset, no auto-retry.
-- **Output**: `<slug>-<assetId>.webp|jpg` + sidecar + marker. The caller reads only the sidecar.
-- **Callers**: article-lab, topic-lab, other-web-pages — brief-*making* (prompts) stays with them; this repo only renders.
+**Input** — one `brief.json` (standard envelope: `brief_version, brand, source, out_dir, facts` — no character, creas have no voice) + payload `{slug, creas[]}`:
+
+| Field | Meaning |
+|---|---|
+| `type` | `image` (photo/illustration) · `infographic` (chart/schema/diagram) · `carousel` (one crea, 2–10 `slides[]`) |
+| `prompt` | full English generation prompt, authoritative (per-slide for carousels) |
+| `width×height` | native gpt-image-2 size, ÷16 — `1920×1088`, `1088×1088`, `1088×1360`, `1088×1920` |
+| `format` / `max_bytes` | `auto\|webp\|jpeg` · hard per-file weight cap (default 400 KB) |
+| `alt` `caption` `target` `channel` | pass-through metadata echoed in the sidecar |
+
+Schema: [`schema/brief.schema.json`](schema/brief.schema.json) · examples: [`schema/examples/`](schema/examples/).
+
+**Two modes**
+- **Mode 1** (`/render-brief` or the script): a caller-written brief → rendered creas. Prompts never touched.
+- **Mode 2** (`/crea`): describe the crea in natural language → the skill writes the prompt per [`docs/prompt-guide.md`](docs/prompt-guide.md), composes the brief in gitignored `out/<slug>/`, renders it.
+
+**Output** — `<slug>-<creaId>[-<slideId>].webp|jpg` + sidecar + `STATIC_SIDECAR=` marker. Callers read only the sidecar. Generated creas are never committed (`out/` is gitignored).
 
 Quick start:
 
 ```
 pip install Pillow
 set OPENAI_API_KEY=sk-...            # or put it in .env (gitignored)
-python scripts\render_brief.py schema\examples\brief.hero.json --dry-run
+python scripts\render_brief.py schema\examples\brief.carousel.json --dry-run
 ```
 
-Full contract, gotchas and seam rules: [`CLAUDE.md`](CLAUDE.md).
+Full contract, seam rules and gotchas: [`CLAUDE.md`](CLAUDE.md).
