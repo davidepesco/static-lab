@@ -17,7 +17,7 @@ Same brief in → same files out. It is called **downward only** by 1st-level or
 ## Two modes
 
 - **Mode 1 — brief in, creas out** (the function): the caller has already written the `brief.json`, prompts included. Entry: `python scripts\render_brief.py <brief>` or the `/render-brief` skill. Prompts are **never modified** here.
-- **Mode 2 — request in, creas out** (`/crea` skill): the user asks in natural language ("crea un'infografica su…"); the skill **writes the prompt** following `docs/prompt-guide.md` (the single source of truth on how to write prompts per crea type — structure, palette hexes, surface-fill rules, text-in-image rules), composes the brief in `out\<slug>\brief.json`, then runs Mode 1 on it. Mode 2 is the only place in this repo where prompts get written.
+- **Mode 2 — request in, creas out** (`/crea` skill): the user asks in natural language ("crea un'infografica su…"); the skill **writes the prompt** following `docs/prompt-guide.md` (the single source of truth on how to write prompts per crea type — structure, palette hexes, surface-fill rules, text-in-image rules), composes the brief in `out\<slug>\brief.json`, then runs Mode 1 on it. Mode 2 is the only place in this repo where prompts get written. **`/crea` with no arguments opens the browser command builder** `tools/crea-builder.html` (single-file, dependency-free — same pattern as article-lab's `article-upgrade-command-builder.html`): the user fills brand / type / size / weight / format / slides / description, clicks *Copia comando*, and pastes back the canonical flag form `/crea --brand=… --type=… --size=WxH --max-kb=… --format=… [--slides=N] "<descrizione>"`. Explicit flags always win over natural-language inference.
 
 ## The seam (what lives here vs. in the caller)
 

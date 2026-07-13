@@ -22,7 +22,7 @@ Schema: [`schema/brief.schema.json`](schema/brief.schema.json) · examples: [`sc
 
 **Two modes**
 - **Mode 1** (`/render-brief` or the script): a caller-written brief → rendered creas. Prompts never touched.
-- **Mode 2** (`/crea`): describe the crea in natural language → the skill writes the prompt per [`docs/prompt-guide.md`](docs/prompt-guide.md), composes the brief in gitignored `out/<slug>/`, renders it.
+- **Mode 2** (`/crea`): describe the crea in natural language → the skill writes the prompt per [`docs/prompt-guide.md`](docs/prompt-guide.md), composes the brief in gitignored `out/<slug>/`, renders it. `/crea` with no arguments opens the browser builder [`tools/crea-builder.html`](tools/crea-builder.html), which collects every input and emits the `/crea --brand=… --type=… --size=… --max-kb=… --format=… [--slides=N] "<descrizione>"` command to paste back.
 
 **Output** — `<slug>-<creaId>[-<slideId>].webp|jpg` + sidecar + `STATIC_SIDECAR=` marker. Callers read only the sidecar. Generated creas are never committed (`out/` is gitignored).
 

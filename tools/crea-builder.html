@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>static-lab · Crea Builder</title>
+<style>
+  :root{
+    --accent:#01A75B; --accent-soft:#E3F5EC;
+    --bg:#F5F4EF; --surface:#FFFFFF; --surface-2:#EFEEE6;
+    --ink:#20261F; --muted:#5C665B; --line:#D9D8CE; --line-strong:#B9B8AC;
+    --yellow:#FFD033; --danger:#B3403A;
+    --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0 20px 80px;background:var(--bg);color:var(--ink);
+    font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:880px;margin:0 auto}
+  header{margin:40px 0 6px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-size:clamp(24px,4vw,34px);font-weight:750;letter-spacing:-.02em;margin:0 0 6px}
+  .intro{color:var(--muted);margin:0 0 26px;max-width:64ch}
+  .intro b{color:var(--ink)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:0 0 16px}
+  .card h2{font-size:13px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+  .hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .hint code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:3px}
+
+  .opts{display:flex;flex-wrap:wrap;gap:10px}
+  .opt{flex:1 1 180px;min-width:160px}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt label{display:block;border:1.5px solid var(--line);border-radius:7px;padding:11px 13px;cursor:pointer;background:var(--surface);transition:border-color .12s,background .12s;height:100%}
+  .opt label:hover{border-color:var(--line-strong)}
+  .opt input:checked + label{border-color:var(--accent);background:var(--accent-soft)}
+  .opt input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
+  .opt .t{font-weight:650;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .opt .t .px{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
+  .opt .d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr}}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin:0 0 5px;color:var(--ink)}
+  .field input[type=number],.field select,textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;
+    padding:9px 11px;font:inherit;background:var(--surface);color:var(--ink)}
+  .field input:focus,.field select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{min-height:96px;resize:vertical}
+  .field .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .invalid{border-color:var(--danger)!important}
+  .err{color:var(--danger);font-size:12px;margin-top:4px;display:none}
+  .err.show{display:block}
+
+  #carousel-extra,#custom-size{display:none;margin-top:14px}
+  #carousel-extra.show,#custom-size.show{display:block}
+
+  /* aspect thumbnails */
+  .ratio-box{border:1.5px solid currentColor;border-radius:2px;flex:none;opacity:.55}
+
+  .cmd-card{position:sticky;bottom:14px;background:var(--surface);border:1.5px solid var(--accent);border-radius:10px;
+    padding:16px 18px;box-shadow:0 6px 24px rgba(0,0,0,.10)}
+  .cmd-card h2{margin-top:0}
+  pre#cmd{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:6px;padding:12px 14px;margin:0 0 12px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+  pre#cmd .flag{color:var(--accent)}
+  pre#cmd .desc{color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button#copy{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:11px 22px;
+    font:600 14.5px/1 inherit;cursor:pointer;transition:filter .12s}
+  button#copy:hover{filter:brightness(1.08)}
+  button#copy:disabled{background:var(--line-strong);cursor:not-allowed}
+  #copied{font-size:13px;color:var(--accent);font-weight:600;opacity:0;transition:opacity .2s}
+  #copied.show{opacity:1}
+  .cmd-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">static-lab · mode 2</p>
+    <h1>Crea Builder</h1>
+    <p class="intro">Compila i parametri della <b>crea</b>, poi <b>Copia</b> e incolla il comando in Claude Code (sessione in <code style="font-family:var(--mono);font-size:12px">static-lab</code>). La skill <b>/crea</b> scriverà il prompt seguendo la prompt-guide e renderizzerà i file in <code style="font-family:var(--mono);font-size:12px">out\</code>.</p>
+  </header>
+
+  <!-- 1 · BRAND -->
+  <section class="card">
+    <h2><span class="n">1</span>Brand</h2>
+    <div class="opts" id="brand-opts">
+      <div class="opt">
+        <input type="radio" name="brand" id="b-deentra" value="deentra" checked>
+        <label for="b-deentra">
+          <span class="t"><span class="swatch" style="background:#01A75B"></span>Deentra<span class="px">deentra.io</span></span>
+          <span class="d">Verde #01A75B · giallo #FFD033</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="brand" id="b-solare" value="solareindustriale">
+        <label for="b-solare">
+          <span class="t"><span class="swatch" style="background:#006B1F"></span>Solare Industriale<span class="px">solareindustriale.it</span></span>
+          <span class="d">Verde #006B1F · giallo #FFD033 · viola CTA</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · TIPO -->
+  <section class="card">
+    <h2><span class="n">2</span>Tipo di crea</h2>
+    <div class="opts">
+      <div class="opt">
+        <input type="radio" name="type" id="t-image" value="image" checked>
+        <label for="t-image">
+          <span class="t">📷 Image</span>
+          <span class="d">Foto editoriale iperrealistica o illustrazione. Un prompt → un file. Nessun testo nell'immagine.</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="type" id="t-infographic" value="infographic">
+        <label for="t-infographic">
+          <span class="t">📊 Infographic</span>
+          <span class="d">Grafico, schema, timeline, diagramma — flat vector, palette brand, etichette brevi in italiano.</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="type" id="t-carousel" value="carousel">
+        <label for="t-carousel">
+          <span class="t">🎞️ Carousel</span>
+          <span class="d">2–10 slide con lo stesso design system (cover → contenuti → CTA). Per IG / LinkedIn.</span>
+        </label>
+      </div>
+    </div>
+    <div id="carousel-extra">
+      <div class="grid2">
+        <div class="field">
+          <label for="slides">Numero di slide</label>
+          <input type="number" id="slides" min="2" max="10" step="1" value="3">
+          <p class="sub">Default 3: cover + contenuto + CTA. Min 2, max 10.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · FORMATO -->
+  <section class="card">
+    <h2><span class="n">3</span>Formato / dimensioni</h2>
+    <div class="opts">
+      <div class="opt">
+        <input type="radio" name="size" id="s-169" value="1920x1088" checked>
+        <label for="s-169">
+          <span class="t"><span class="ratio-box" style="width:26px;height:15px"></span>16:9<span class="px">1920×1088</span></span>
+          <span class="d">Hero e visual Webflow, thumbnail YT</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="size" id="s-sq" value="1088x1088">
+        <label for="s-sq">
+          <span class="t"><span class="ratio-box" style="width:16px;height:16px"></span>Quadrato<span class="px">1088×1088</span></span>
+          <span class="d">Feed IG / LinkedIn</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="size" id="s-45" value="1088x1360">
+        <label for="s-45">
+          <span class="t"><span class="ratio-box" style="width:14px;height:17px"></span>4:5<span class="px">1088×1360</span></span>
+          <span class="d">Feed verticale, carousel IG/LI (default carousel)</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="size" id="s-916" value="1088x1920">
+        <label for="s-916">
+          <span class="t"><span class="ratio-box" style="width:10px;height:18px"></span>9:16<span class="px">1088×1920</span></span>
+          <span class="d">Story / cover reel</span>
+        </label>
+      </div>
+      <div class="opt">
+        <input type="radio" name="size" id="s-custom" value="custom">
+        <label for="s-custom">
+          <span class="t">⚙️ Custom</span>
+          <span class="d">Lati ÷16 · aspect 1:3–3:1 · max 3840×2160</span>
+        </label>
+      </div>
+    </div>
+    <div id="custom-size">
+      <div class="grid2">
+        <div class="field">
+          <label for="cw">Larghezza (px)</label>
+          <input type="number" id="cw" min="16" max="3840" step="16" value="1920">
+          <p class="err" id="cw-err"></p>
+        </div>
+        <div class="field">
+          <label for="ch">Altezza (px)</label>
+          <input type="number" id="ch" min="16" max="2160" step="16" value="1088">
+          <p class="err" id="ch-err"></p>
+        </div>
+      </div>
+      <p class="hint">gpt-image-2 genera a size nativa: lati divisibili per 16, aspect tra 1:3 e 3:1.</p>
+    </div>
+  </section>
+
+  <!-- 4 · TECNICA -->
+  <section class="card">
+    <h2><span class="n">4</span>Parametri tecnici</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="maxkb">Peso massimo per file (KB)</label>
+        <input type="number" id="maxkb" min="50" max="4000" step="50" value="400">
+        <p class="sub">Cap rigido: la ladder di compressione deve starci sotto o il file fallisce. Default 400 KB (standard Webflow).</p>
+      </div>
+      <div class="field">
+        <label for="fformat">Formato file</label>
+        <select id="fformat">
+          <option value="auto" selected>auto — prova WebP, poi JPEG (consigliato)</option>
+          <option value="webp">webp — solo WebP</option>
+          <option value="jpeg">jpeg — solo JPEG</option>
+        </select>
+        <p class="sub">Mai PNG.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · CONTENUTO -->
+  <section class="card">
+    <h2><span class="n">5</span>Cosa deve mostrare</h2>
+    <div class="field">
+      <label for="desc">Descrizione della crea <span style="color:var(--danger)">*</span></label>
+      <textarea id="desc" placeholder="Es.: un'infografica con la timeline in 4 fasi della pratica Conto Termico 3.0 (Domanda, Istruttoria, Accettazione, Erogazione)&#10;Es.: una foto di un installatore che fissa pannelli su un tetto industriale al tramonto&#10;Es.: un carosello che spiega se le comunità energetiche convengono a un'azienda"></textarea>
+      <p class="err" id="desc-err">La descrizione è obbligatoria.</p>
+      <p class="sub">In italiano, libera: soggetto, messaggio, eventuali testi da mostrare. Il prompt in inglese lo scrive la skill seguendo <code style="font-family:var(--mono)">docs/prompt-guide.md</code>.</p>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="notes">Note opzionali</label>
+      <textarea id="notes" style="min-height:56px" placeholder="Es.: sfondo bianco, niente persone, evidenzia il dato del 20%…"></textarea>
+    </div>
+  </section>
+
+  <!-- COMANDO -->
+  <section class="cmd-card">
+    <h2>Comando da incollare</h2>
+    <pre id="cmd"></pre>
+    <div class="row">
+      <button id="copy">📋 Copia comando</button>
+      <span id="copied">Copiato ✓</span>
+    </div>
+    <p class="cmd-note">La skill /crea: risolve i parametri → scrive il prompt (prompt-guide) → compone <code style="font-family:var(--mono)">out\&lt;slug&gt;\brief.json</code> → renderizza (1 chiamata gpt-image-2 per file) → sidecar + report. I file generati restano fuori da git.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var q = function(sel){ return document.querySelector(sel); };
+  var qa = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  var ACCENTS = {
+    deentra: { accent:"#01A75B", soft:"#E3F5EC" },
+    solareindustriale: { accent:"#006B1F", soft:"#E3F0E7" }
+  };
+
+  function radioVal(name){
+    var el = q('input[name="'+name+'"]:checked');
+    return el ? el.value : "";
+  }
+
+  function applyAccent(){
+    var a = ACCENTS[radioVal("brand")] || ACCENTS.deentra;
+    document.documentElement.style.setProperty("--accent", a.accent);
+    document.documentElement.style.setProperty("--accent-soft", a.soft);
+  }
+
+  function validSize(){
+    if (radioVal("size") !== "custom") return { ok:true, size: radioVal("size") };
+    var w = parseInt($("cw").value, 10), h = parseInt($("ch").value, 10);
+    var okW = Number.isInteger(w) && w >= 16 && w <= 3840 && w % 16 === 0;
+    var okH = Number.isInteger(h) && h >= 16 && h <= 2160 && h % 16 === 0;
+    var okA = okW && okH && (w/h >= 1/3) && (w/h <= 3);
+    $("cw-err").textContent = okW ? "" : "÷16, tra 16 e 3840";
+    $("cw-err").classList.toggle("show", !okW);
+    $("cw").classList.toggle("invalid", !okW);
+    var hMsg = !okH ? "÷16, tra 16 e 2160" : (!okA ? "aspect fuori da 1:3–3:1" : "");
+    $("ch-err").textContent = hMsg;
+    $("ch-err").classList.toggle("show", !!hMsg);
+    $("ch").classList.toggle("invalid", !!hMsg);
+    return { ok: okW && okH && okA, size: w + "x" + h };
+  }
+
+  function build(){
+    var type = radioVal("type");
+    $("carousel-extra").classList.toggle("show", type === "carousel");
+    $("custom-size").classList.toggle("show", radioVal("size") === "custom");
+
+    var s = validSize();
+    var desc = $("desc").value.trim();
+    var notes = $("notes").value.trim();
+    var maxkb = parseInt($("maxkb").value, 10);
+    var okKb = Number.isInteger(maxkb) && maxkb >= 50;
+    $("maxkb").classList.toggle("invalid", !okKb);
+
+    var slides = parseInt($("slides").value, 10);
+    var okSlides = type !== "carousel" || (Number.isInteger(slides) && slides >= 2 && slides <= 10);
+    $("slides").classList.toggle("invalid", !okSlides);
+
+    var full = desc + (notes ? ". Note: " + notes : "");
+    var quoted = '"' + full.replace(/"/g, "'") + '"';
+
+    var parts = [
+      "/crea",
+      "--brand=" + radioVal("brand"),
+      "--type=" + type,
+      "--size=" + s.size,
+      "--max-kb=" + (okKb ? maxkb : 400),
+      "--format=" + $("fformat").value
+    ];
+    if (type === "carousel") parts.push("--slides=" + (okSlides ? slides : 3));
+    var cmd = parts.join(" ") + " " + quoted;
+
+    // colored preview
+    var html = parts.map(function(p, i){
+      return i === 0 ? p : '<span class="flag">' + p + "</span>";
+    }).join(" ") + ' <span class="desc">' + quoted.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</span>";
+    $("cmd").innerHTML = html;
+
+    var ok = !!desc && s.ok && okKb && okSlides;
+    $("desc-err").classList.toggle("show", !desc);
+    $("desc").classList.toggle("invalid", !desc);
+    $("copy").disabled = !ok;
+
+    return cmd;
+  }
+
+  $("copy").addEventListener("click", function(){
+    var cmd = build();
+    var done = function(){
+      $("copied").classList.add("show");
+      setTimeout(function(){ $("copied").classList.remove("show"); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(done, function(){ fallback(cmd); done(); });
+    } else { fallback(cmd); done(); }
+    function fallback(text){
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  // carousel selected -> suggest 4:5 if still on the 16:9 default
+  qa('input[name="type"]').forEach(function(el){
+    el.addEventListener("change", function(){
+      if (el.value === "carousel" && el.checked && radioVal("size") === "1920x1088") {
+        $("s-45").checked = true;
+      }
+      build();
+    });
+  });
+
+  qa("input,select,textarea").forEach(function(el){
+    el.addEventListener("input", build);
+    el.addEventListener("change", function(){ applyAccent(); build(); });
+  });
+
+  applyAccent();
+  build();
+})();
+</script>
+</body>
+</html>
