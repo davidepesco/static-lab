@@ -1,0 +1,8 @@
+[submodule "vendor/brand-deentra"]
+	path = vendor/brand-deentra
+	url = ../brand-deentra
+	branch = main
+[submodule "vendor/brand-solareindustriale"]
+	path = vendor/brand-solareindustriale
+	url = ../brand-solareindustriale
+	branch = main
