@@ -8,7 +8,7 @@
     "brief_version": { "const": "1" },
     "brand": {
       "type": "string",
-      "description": "Brand id — resolves the sibling repo ..\\brand-<id>\\ for heavy assets. E.g. 'deentra', 'solareindustriale'. No character field: static creas have no voice."
+      "description": "Brand id — resolves the pinned submodule vendor\\brand-<id>\\ for style/tokens. E.g. 'deentra', 'solareindustriale'. No character field: static creas have no voice."
     },
     "source": {
       "type": "object",

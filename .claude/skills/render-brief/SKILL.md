@@ -9,7 +9,7 @@ Thin wrapper around `scripts/render_brief.py`. Input: an absolute path to an **e
 
 ## Steps
 
-1. Validate first, free: `python scripts\render_brief.py <brief> --dry-run` (cwd = this repo root). If validation fails, report the `VALIDATION:` lines and stop — do not guess-fix someone else's brief; the fix belongs to the caller.
+1. Validate first, free: `python scripts\render_brief.py <brief> --dry-run` (cwd = this repo root). This includes the **brand style lint** (prompt hexes vs the pinned submodule `vendor\brand-<id>\tokens\`; if it errors with "no color tokens found", the submodule isn't initialized — `git submodule update --init`). If validation fails, report the `VALIDATION:` / `STYLE:` lines and stop — do not guess-fix someone else's brief; the fix belongs to the caller. Never add `--skip-style-lint` on your own initiative — only if the user explicitly says the deviation is approved.
 2. Ensure `OPENAI_API_KEY` is in env (fallback `.env` in repo root is handled by the script). If absent → stop with the error, don't hunt for keys elsewhere.
 3. Run for real: `python scripts\render_brief.py <brief>` (add `--skip-existing` if the user asks to reuse previous renders, `--only=<creaIds>` to retry a subset).
 4. Capture stdout; parse the **last line** `STATIC_SIDECAR=<abs path>`; read the sidecar.

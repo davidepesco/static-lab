@@ -4,7 +4,7 @@ static-lab — render_brief.py
 The repo's single entry point: brief.json in -> rendered creas + sidecar + stdout marker out.
 
 Usage:
-    python scripts/render_brief.py <path-to-brief.json> [--dry-run] [--skip-existing] [--only=id1,id2]
+    python scripts/render_brief.py <path-to-brief.json> [--dry-run] [--skip-existing] [--only=id1,id2] [--skip-style-lint]
 
 Contract (standard 2nd-level envelope, brief_version "1"):
     IN   brief.json  — header {brief_version, brand, source, out_dir, facts} + payload {slug, creas[]}
@@ -34,12 +34,27 @@ Rules (ported from article-lab image-gen / inline-visuals-gen):
     - Continue-on-failure per crea (and per slide inside a carousel).
     - Prompts are authoritative and NEVER modified here (prompt-making is the caller's
       job — or the /crea skill's, which writes the brief before calling this script).
+
+Style lint (runs during validation, also on --dry-run — no network):
+    Every hex color in every prompt must be a color of the brief's brand, read from the
+    brand's DTCG token SOURCES at the pinned submodule vendor/brand-<brand>/tokens/**/*.json
+    (the sources carry the scope annotations; the built dist/ files do not — dist/ is
+    git-ignored in the brand repos and does not exist in a submodule checkout). A hex is
+    rejected when it is not a brand token at all, or when every token carrying it is
+    scoped out of general use by its $description ("LOGO ONLY", "VIDEO ONLY",
+    "SITE LEGACY", "SITE — ...", "DO NOT use"). facts.palette entries get the same
+    check as WARNINGS only (they are provenance, never injected). Missing/empty token
+    sources are a HARD validation error (exit 2): with submodules, absence means the
+    checkout is not initialized — run `git submodule update --init`.
+    Bypass explicitly with --skip-style-lint (e.g. a deviation approved by the brand
+    owner) — never silently.
 """
 
 import base64
 import io
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -177,6 +192,100 @@ def validate_brief(brief):
     return slug, out_dir, creas, errors
 
 
+# --- Style lint: prompt hexes vs the brand's token sources ---------------------
+
+HEX_RE = re.compile(r"#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b")
+# A token is out of scope for creas when its $description carries a scope marker:
+# "LOGO ONLY", "VIDEO ONLY", "SITE LEGACY", a leading "SITE — ...", or "DO NOT".
+SCOPE_RE = re.compile(r"\b[A-Z][A-Z-]{2,}\s+(?:ONLY|LEGACY)\b|\bDO NOT\b|^[A-Z][A-Z-]{2,}\s*—")
+
+
+def _walk_token_values(node, path, out):
+    """Collect (hex, dotted_path, description, scoped) from a DTCG token tree."""
+    if not isinstance(node, dict):
+        return
+    if "$value" in node:
+        val = node.get("$value")
+        if isinstance(val, str):
+            desc = str(node.get("$description", ""))
+            marker = SCOPE_RE.search(desc)
+            for h in HEX_RE.findall(val):
+                out.append((h.lower(), path, desc, marker.group(0) if marker else None))
+        return
+    for k, v in node.items():
+        if not str(k).startswith("$"):
+            _walk_token_values(v, f"{path}.{k}" if path else str(k), out)
+
+
+def load_brand_colors(brand):
+    """Scan vendor/brand-<brand>/tokens/**/*.json (DTCG sources in the pinned
+    submodule — they carry the scope annotations, the built dist/ does not).
+    Returns (colors, tokens_dir) where colors maps lowercased hex ->
+    {"paths": [...], "scope": marker or None}. A hex carried by ANY scoped token
+    is treated as scoped (strict). Empty dict if nothing found."""
+    tokens_dir = os.path.normpath(os.path.join(REPO_ROOT, "vendor", f"brand-{brand}", "tokens"))
+    colors = {}
+    if not os.path.isdir(tokens_dir):
+        return colors, tokens_dir
+    for root, _dirs, files in os.walk(tokens_dir):
+        for fn in files:
+            if not fn.endswith(".json"):
+                continue
+            fpath = os.path.join(root, fn)
+            try:
+                with open(fpath, "r", encoding="utf-8") as f:
+                    tree = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                vlog(f"style lint: cannot read {fpath}, skipping file")
+                continue
+            found = []
+            _walk_token_values(tree, "", found)
+            rel = os.path.relpath(fpath, tokens_dir)
+            for h, tpath, _desc, marker in found:
+                entry = colors.setdefault(h, {"paths": [], "scope": None})
+                entry["paths"].append(f"{rel}:{tpath}")
+                if marker and not entry["scope"]:
+                    entry["scope"] = marker
+    return colors, tokens_dir
+
+
+def lint_style(brief, creas):
+    """Check every prompt hex against the brand's token colors.
+    Returns (errors, warnings). Missing token sources -> HARD error (with
+    submodules, absence means the checkout is not initialized, not a
+    legitimate brand-without-repo state)."""
+    brand = str(brief.get("brand") or "").strip()
+    colors, tokens_dir = load_brand_colors(brand)
+    if not colors:
+        return [f"no color tokens found at {tokens_dir} - brand submodule not "
+                f"initialized? Run: git submodule update --init"], []
+
+    def check(tag, text, sink):
+        for h in HEX_RE.findall(str(text or "")):
+            info = colors.get(h.lower())
+            if info is None:
+                sink.append(f"{tag}: {h} is not a color of brand '{brand}' (no token in {tokens_dir})")
+            elif info["scope"]:
+                sink.append(f"{tag}: {h} is scoped '{info['scope']}' for brand '{brand}' "
+                            f"({info['paths'][0]}) — not usable in creas")
+
+    errors = []
+    for i, c in enumerate(creas):
+        tag = f"creas[{i}]"
+        if c.get("type") == "carousel":
+            for j, s in enumerate(c.get("slides") or []):
+                check(f"{tag}.slides[{j}]", s.get("prompt"), errors)
+        else:
+            check(tag, c.get("prompt"), errors)
+
+    warnings = []
+    palette = (brief.get("facts") or {}).get("palette") or {}
+    if isinstance(palette, dict):
+        for k, v in palette.items():
+            check(f"facts.palette.{k}", v, warnings)
+    return errors, warnings
+
+
 def openai_generate(api_key, prompt, width, height):
     """One generation call. Returns PIL.Image or raises RuntimeError with a clean message."""
     from PIL import Image
@@ -277,9 +386,10 @@ def main():
     flags = {a for a in args if a.startswith("--")}
     paths = [a for a in args if not a.startswith("--")]
     if len(paths) != 1:
-        die("usage: render_brief.py <brief.json> [--dry-run] [--skip-existing] [--only=id1,id2]", 2)
+        die("usage: render_brief.py <brief.json> [--dry-run] [--skip-existing] [--only=id1,id2] [--skip-style-lint]", 2)
     dry_run = "--dry-run" in flags
     skip_existing = "--skip-existing" in flags
+    skip_style_lint = "--skip-style-lint" in flags
     only = None
     for f in flags:
         if f.startswith("--only="):
@@ -288,7 +398,7 @@ def main():
     brief_path = os.path.abspath(paths[0])
     if not os.path.isfile(brief_path):
         die(f"brief not found: {brief_path}", 2)
-    with open(brief_path, "r", encoding="utf-8") as f:
+    with open(brief_path, "r", encoding="utf-8-sig") as f:
         try:
             brief = json.load(f)
         except json.JSONDecodeError as e:
@@ -299,6 +409,18 @@ def main():
         for e in errors:
             print(f"VALIDATION: {e}", file=sys.stderr)
         die(f"{len(errors)} validation error(s) in {brief_path}", 2)
+
+    if skip_style_lint:
+        print("STYLE: lint bypassed via --skip-style-lint", file=sys.stderr)
+    else:
+        style_errors, style_warnings = lint_style(brief, creas)
+        for w in style_warnings:
+            print(f"STYLE: {w}", file=sys.stderr)
+        if style_errors:
+            for e in style_errors:
+                print(f"STYLE: {e}", file=sys.stderr)
+            die(f"{len(style_errors)} style lint error(s) in {brief_path} "
+                "(prompt hexes vs brand tokens; bypass only with --skip-style-lint)", 2)
 
     if dry_run:
         n_files = sum(len(c.get("slides") or [None]) for c in creas)

@@ -7,7 +7,7 @@
   },
   "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\article-lab\\runs\\solareindustriale__conto-termico-30__2026-07-13T10-00-00\\phase-f-visuals\\13-visuals-gen",
   "facts": {
-    "palette": { "primary": "#006B1F", "cta": "#8F00FF", "accent": "#FFD033" },
+    "palette": { "primary": "#006B1F", "accent": "#E8741E", "cta": "#8F00FF" },
     "constants": []
   },
   "payload": {
@@ -16,7 +16,7 @@
       {
         "id": "visual-post-body-2",
         "type": "infographic",
-        "prompt": "Clean editorial infographic, flat vector style on white background: horizontal timeline of the Conto Termico 3.0 application process in 4 steps, each step a rounded rectangle in deep green #006B1F with white text, connected by thin arrows, step numbers in yellow #FFD033 circles with dark text. Generous whitespace, Italian labels exactly: 'Domanda', 'Istruttoria', 'Accettazione', 'Erogazione'. Minimal, no gradients, no 3D, no photo elements.",
+        "prompt": "Clean editorial infographic, flat vector style on white background: horizontal timeline of the Conto Termico 3.0 application process in 4 steps, each step a rounded rectangle in deep green #006B1F with white text, connected by thin arrows, step numbers in orange #E8741E circles with dark ink text. Generous whitespace, Italian labels exactly: 'Domanda', 'Istruttoria', 'Accettazione', 'Erogazione'. Minimal, no gradients, no 3D, no photo elements.",
         "width": 1920,
         "height": 1088,
         "format": "auto",

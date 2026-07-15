@@ -7,7 +7,7 @@
   },
   "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\static-lab\\out\\comunita-energetiche",
   "facts": {
-    "palette": { "primary": "#01A75B", "accent": "#FFD033" },
+    "palette": { "primary": "#FFD033", "cta": "#F4C430", "ink": "#1D2520", "field": "#F7F5F0" },
     "constants": []
   },
   "payload": {
@@ -25,17 +25,17 @@
         "slides": [
           {
             "id": "slide-1",
-            "prompt": "Instagram carousel cover slide, flat bold design system: deep green #01A75B solid background, large white heavy sans-serif Italian headline exactly 'Comunità energetiche: conviene davvero?', a yellow #FFD033 underline accent below the headline, small white arrow bottom-right hinting swipe. Portrait 4:5 composition, generous margins, no photos, no clutter, no logos.",
+            "prompt": "Instagram carousel cover slide, flat bold design system: warm off-white #F7F5F0 field, yellow #FFD033 single accent, dark ink #1D2520 text, dark ink on yellow never white: solid yellow #FFD033 background, large dark ink #1D2520 heavy sans-serif Italian headline exactly 'Comunità energetiche: conviene davvero?', a dark ink underline swoosh below the headline, small dark ink arrow bottom-right hinting swipe. Portrait 4:5 composition, generous margins, no photos, no clutter, no logos.",
             "alt": "Copertina carosello: comunità energetiche conviene davvero?"
           },
           {
             "id": "slide-2",
-            "prompt": "Instagram carousel content slide, same flat bold design system (deep green #01A75B + yellow #FFD033 accents): white background, dark heavy sans-serif Italian headline exactly 'Fino al 20% di risparmio in bolletta', below it a simple flat bar chart with three green #01A75B bars rising left to right, yellow #FFD033 highlight ring on the tallest bar. Portrait 4:5, minimal, generous margins, no photos, no logos.",
+            "prompt": "Instagram carousel content slide, same flat bold design system (warm off-white #F7F5F0 field, yellow #FFD033 single accent, dark ink #1D2520 text, dark ink on yellow never white): off-white #F7F5F0 background, dark ink heavy sans-serif Italian headline exactly 'Fino al 20% di risparmio in bolletta', below it a simple flat bar chart with three yellow #FFD033 bars rising left to right, dark gold #D4A017 highlight ring on the tallest bar. Portrait 4:5, minimal, generous margins, no photos, no logos.",
             "alt": "Slide con grafico del risparmio in bolletta fino al 20%"
           },
           {
             "id": "slide-3",
-            "prompt": "Instagram carousel closing slide, same flat bold design system (deep green #01A75B + yellow #FFD033): green solid background, white heavy sans-serif Italian text exactly 'Scopri se conviene alla tua azienda', a yellow rounded-rectangle button shape with dark text exactly 'Leggi la guida'. Portrait 4:5, generous margins, no photos, no logos.",
+            "prompt": "Instagram carousel closing slide, same flat bold design system (warm off-white #F7F5F0 field, yellow #FFD033 single accent, dark ink #1D2520 text, dark ink on yellow never white): solid yellow #FFD033 background, dark ink heavy sans-serif Italian text exactly 'Scopri se conviene alla tua azienda', a CTA yellow #F4C430 rounded-rectangle button with a thin dark ink outline and dark ink text exactly 'Leggi la guida'. Portrait 4:5, generous margins, no photos, no logos.",
             "alt": "Slide finale con invito a leggere la guida"
           }
         ]

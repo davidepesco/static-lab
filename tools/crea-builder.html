@@ -6,10 +6,10 @@
 <title>static-lab · Crea Builder</title>
 <style>
   :root{
-    --accent:#01A75B; --accent-soft:#E3F5EC;
+    --accent:#20261F; --accent-soft:#EAE9DF;
     --bg:#F5F4EF; --surface:#FFFFFF; --surface-2:#EFEEE6;
     --ink:#20261F; --muted:#5C665B; --line:#D9D8CE; --line-strong:#B9B8AC;
-    --yellow:#FFD033; --danger:#B3403A;
+    --danger:#B3403A;
     --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
   }
   *{box-sizing:border-box}
@@ -39,7 +39,6 @@
   .opt .t{font-weight:650;font-size:14.5px;display:flex;align-items:center;gap:8px}
   .opt .t .px{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
   .opt .d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
-  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:620px){.grid2{grid-template-columns:1fr}}
@@ -91,15 +90,15 @@
       <div class="opt">
         <input type="radio" name="brand" id="b-deentra" value="deentra" checked>
         <label for="b-deentra">
-          <span class="t"><span class="swatch" style="background:#01A75B"></span>Deentra<span class="px">deentra.io</span></span>
-          <span class="d">Verde #01A75B · giallo #FFD033</span>
+          <span class="t">Deentra<span class="px">deentra.io</span></span>
+          <span class="d">Stile letto dal submodule vendor\brand-deentra\</span>
         </label>
       </div>
       <div class="opt">
         <input type="radio" name="brand" id="b-solare" value="solareindustriale">
         <label for="b-solare">
-          <span class="t"><span class="swatch" style="background:#006B1F"></span>Solare Industriale<span class="px">solareindustriale.it</span></span>
-          <span class="d">Verde #006B1F · giallo #FFD033 · viola CTA</span>
+          <span class="t">Solare Industriale<span class="px">solareindustriale.it</span></span>
+          <span class="d">Stile letto dal submodule vendor\brand-solareindustriale\</span>
         </label>
       </div>
     </div>
@@ -254,20 +253,9 @@
   var q = function(sel){ return document.querySelector(sel); };
   var qa = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
-  var ACCENTS = {
-    deentra: { accent:"#01A75B", soft:"#E3F5EC" },
-    solareindustriale: { accent:"#006B1F", soft:"#E3F0E7" }
-  };
-
   function radioVal(name){
     var el = q('input[name="'+name+'"]:checked');
     return el ? el.value : "";
-  }
-
-  function applyAccent(){
-    var a = ACCENTS[radioVal("brand")] || ACCENTS.deentra;
-    document.documentElement.style.setProperty("--accent", a.accent);
-    document.documentElement.style.setProperty("--accent-soft", a.soft);
   }
 
   function validSize(){
@@ -359,10 +347,9 @@
 
   qa("input,select,textarea").forEach(function(el){
     el.addEventListener("input", build);
-    el.addEventListener("change", function(){ applyAccent(); build(); });
+    el.addEventListener("change", build);
   });
 
-  applyAccent();
   build();
 })();
 </script>

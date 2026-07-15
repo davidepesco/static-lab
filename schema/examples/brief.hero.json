@@ -7,7 +7,7 @@
   },
   "out_dir": "C:\\Users\\DavidePesco\\Desktop\\Repository\\article-lab\\runs\\deentra__guida-costi-fotovoltaico__2026-07-13T10-00-00\\phase-e-image\\10-image-gen",
   "facts": {
-    "palette": { "primary": "#01A75B", "accent": "#FFD033" },
+    "palette": { "primary": "#FFD033", "cta": "#F4C430", "ink": "#1D2520", "field": "#F7F5F0" },
     "constants": []
   },
   "payload": {
