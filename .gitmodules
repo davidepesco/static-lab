@@ -1,8 +1,8 @@
 [submodule "vendor/brand-deentra"]
 	path = vendor/brand-deentra
-	url = ../brand-deentra
+	url = https://github.com/Deentra/brand-deentra.git
 	branch = main
 [submodule "vendor/brand-solareindustriale"]
 	path = vendor/brand-solareindustriale
-	url = ../brand-solareindustriale
+	url = https://github.com/Deentra/brand-solareindustriale.git
 	branch = main
